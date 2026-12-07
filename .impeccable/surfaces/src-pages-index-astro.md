@@ -5,7 +5,7 @@ primary_target: "src/pages/index.astro"
 related_targets: []
 ---
 
-Mode: Persuade. Audience: clients deciding whether to hire. Action: send the project form. No invented proof, no mention of Red Sky, no public email address. Process (confirmed): brief, split, review, ship. The first hand was rejected as childish: no illustration, mascots, terminal costume or neon glow.
+Mode: Persuade. Audience: clients deciding whether to hire. Action: send the project form. No invented proof, Red Sky never the main focus, no public email address. Process (confirmed): brief, split, review, ship. The first hand was rejected as childish: no illustration, mascots, terminal costume or neon glow.
 
 Approved in the confirmed brief: section headings bend on entry and settle level; at Contact everything falls into the mass, leaving black.
 

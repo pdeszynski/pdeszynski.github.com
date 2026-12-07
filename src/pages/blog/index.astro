@@ -1,0 +1,19 @@
+---
+import Blog from "../../layouts/Blog.astro";
+import { formatDate, getPosts } from "../../lib/blog";
+
+const posts = await getPosts();
+---
+
+<Blog title="Blog" description="Posts by Piotr Deszyński on software development.">
+  <h1>Blog</h1>
+  <ul class="posts">
+    {posts.map(({ id, data }) => (
+      <li>
+        <h2><a href={`/blog/${id}/`}>{data.title}</a></h2>
+        <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>
+        <p>{data.description}</p>
+      </li>
+    ))}
+  </ul>
+</Blog>

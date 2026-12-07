@@ -24,7 +24,7 @@ Primarily a software architect and DevOps/SRE who handles large-scale projects, 
 - Requested: the landing page must be very animated.
 - Contact is a Formspree form that emails Piotr. The address must not be public.
 - Confirmed workflow: brief, split, review, ship.
-- Do not mention Red Sky on the page.
+- Red Sky may be mentioned, but must not be the main focus.
 - Must not feel childish.
 
 ## Evidence on Hand

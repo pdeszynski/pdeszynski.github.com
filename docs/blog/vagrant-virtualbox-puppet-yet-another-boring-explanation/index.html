@@ -1,0 +1,346 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Using Vagrant and Puppet to give a whole team the same development environment."><meta name="theme-color" content="#232b28"><link rel="canonical" href="https://pdeszynski.github.io/blog/vagrant-virtualbox-puppet-yet-another-boring-explanation/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>Vagrant, VirtualBox, Puppet, yet another boring explanation | Piotr Deszyński</title><link rel="stylesheet" href="/_astro/global.DBlQpEpd.css"><style>.blog{max-width:52rem;min-height:100svh;padding:8rem var(--edge) 6rem}.blog h1{overflow-wrap:break-word;font-size:clamp(2.25rem,5vw,4rem);line-height:1.05}.blog :is(h2,h3,h4){letter-spacing:-.02em;color:#fff;font-weight:300;line-height:1.15}.blog time,.meta{font-size:1rem}.posts{border-bottom:1px solid #dfe6e14d;margin:3rem 0 0;padding:0;list-style:none}.posts li{border-top:1px solid #dfe6e14d;padding:1.5rem 0}.posts h2{margin-bottom:.5rem;font-size:clamp(1.5rem,2.4vw,2.25rem)}.posts h2 a{text-decoration:none}.posts h2 a:hover{text-decoration:underline}.meta{flex-wrap:wrap;gap:.25rem 1.5rem;margin:1.5rem 0 3rem;display:flex}.prose{overflow-wrap:break-word}.prose>*+*{margin-top:1.25rem}.prose>:is(h2,h3,h4){margin-top:2.5rem}.prose h2{font-size:clamp(1.75rem,2.6vw,2.5rem)}.prose h3{font-size:1.5rem}.prose h4{font-size:1.25rem;font-weight:500}.prose :is(p,li){max-width:40em}.prose :is(ul,ol){margin-bottom:0;padding-left:1.5rem}.prose strong{color:#fff;font-weight:600}.prose img{background:#fff;max-width:100%;height:auto;display:block}.prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.875em}.prose pre{margin-bottom:0;padding:1.25rem;font-size:1rem;line-height:1.5;overflow-x:auto;background-color:var(--mass)!important}.prose pre .line{display:inline}
+</style></head><body><a class="skip" href="#main">Skip to content</a><header><a class="name" href="/">Piotr Deszyński</a><nav aria-label="Main"><a href="/blog/">Blog</a><a href="/#contact">Start a project</a></nav></header><main id="main" class="blog"><article><h1>Vagrant, VirtualBox, Puppet, yet another boring explanation</h1><p class="meta"><time datetime="2012-11-10">10 November 2012</time><span>Misc, Vagrant, VirtualBox, Puppet, Development</span></p><div class="prose"><p>How many times in your career you heard from other programmers in your team: <em>“For me it works”</em> while developing some functionality. It happen to me really often. Why does it happen? 99% of the cases it’s the difference between environments on which app was run. By myself, I install huge amount of libs on my system not relevant to current project and I forget about them really often having a mess in my personal system. I think, lots of people does the same.</p>
+<p>Coming back to the previously stated problem, how to solve it? One of the possible approaches might be using <strong>Continuous Integration</strong> for that, by creating for e.g. unstable, un-reviewed branch and setupping CI to make builds based on it. Even if this will work then still it’s not optimal solution, because it forces you to push unstable code to repository. Additionally you have to schedule new build and wait for the results.</p>
+<p>Much better approach would be having during the development a way to ensure that everybody have the same environment and as close as it’s possible similar to production one. Answer for all and even more might be <a href="http://vagrantup.com" title="Vagrant home page"><strong>Vagrant!</strong></a>.</p>
+<p><strong>Vagrant</strong> uses <strong>VirtualBox</strong> to build for you a virtual machine ready for work. The main advantage of it is it’s simplicity to run it. As manual says to start a VM it’s enough</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">vagrant</span><span style="color:#9ECBFF"> box</span><span style="color:#9ECBFF"> add</span><span style="color:#9ECBFF"> lucid32</span><span style="color:#9ECBFF"> http://files.vagrantup.com/lucid32.box</span></span>
+<span class="line"><span style="color:#B392F0">vagrant</span><span style="color:#9ECBFF"> init</span><span style="color:#9ECBFF"> lucid32</span></span>
+<span class="line"><span style="color:#B392F0">vagrant</span><span style="color:#9ECBFF"> up</span></span></code></pre>
+<p>This will download you a box (it’s a base image of a system) and add it to system globally, initialize it (it create for you file named <strong>Vagrantfile</strong>) in current directory and run VirtualBox. This VM already sees the folder in which you ran these commands, so all the files in your project are already accessible. What does it give you? If you ran a server inside a VM it will be able to read all the necessary files out of the box! But this was just easiest example, this server does not do too much other that just running. Imagine now that we need running server with PHP support, how to get it?</p>
+<p>Again one of the approaches would be connecting to this VM and installing all necessary libs (using my beloved Debian’s apt-get). It’s not the best solution for many reasons:</p>
+<ul>
+<li>People might install different libraries and forget what did they install.</li>
+<li>To have the same VM you would have to add whole image to your version control system. These images are big, imagine that with each lib install you have to push it. This is Madness!</li>
+<li>How to manage conflicts when two developers install some other libraries at the same time and there’s a conflict on this file?</li>
+</ul>
+<p>When you use <strong>Vagrant</strong> you do not install this way any necessary libraries. Vagrant uses provisioning system for that. You can choose between <a href="http://www.opscode.com/chef/"><strong>Chef</strong></a> and <a href="http://puppetlabs.com"><strong>Puppet</strong></a>. You define in special file what kind of libraries and actions have to be made on a server to setup it according to your needs. I think it’ll be easier while trying to explain it using an example.</p>
+<h2 id="a-long-puppet-example">A long Puppet example</h2>
+<p>Let’s assume that we have web project in that’s written PHP. For that we will need a web server and a PHP installation. For that let’s choose <em>Nginx</em> as a server and <em>php-fpm</em>. All puppet files will be in project root (<strong>not</strong> document root) in <em>private/puppet</em> folder. All files for Puppet have to be put in correct place in directory structure which should look like that:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>manifests</span></span>
+<span class="line"><span>    #here goes all top directory manifests for e.g. production setup file (file should end with .pp extension here)</span></span>
+<span class="line"><span>modules</span></span>
+<span class="line"><span>    #here go all modules which can represent for e.g. the way how apache should be initialized</span></span>
+<span class="line"><span>    module</span></span>
+<span class="line"><span>        manifests</span></span>
+<span class="line"><span>            init.pp #additional module manifets, it's important that main module file is named init.pp</span></span>
+<span class="line"><span>        files</span></span>
+<span class="line"><span>            #any files used by module</span></span>
+<span class="line"><span>        templates</span></span>
+<span class="line"><span>            #any templates used by module, I will use a template for virtual host definition</span></span></code></pre>
+<p>Ok, so let’s prepare firstly production environment. For that I will create such a directory structure:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>manifests</span></span>
+<span class="line"><span>    production.pp</span></span>
+<span class="line"><span>    development.pp</span></span>
+<span class="line"><span>modules</span></span>
+<span class="line"><span>    php-fpm</span></span>
+<span class="line"><span>    php-devel</span></span>
+<span class="line"><span>    nginx</span></span>
+<span class="line"><span>    users</span></span></code></pre>
+<p>And an initialization manifest</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#6A737D"># private/puppet/manifests/production.pp</span></span>
+<span class="line"><span style="color:#F97583">class</span><span style="color:#B392F0"> production</span><span style="color:#E1E4E8">-init ($page) {</span></span>
+<span class="line"><span style="color:#F97583">    exec</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'apt-get update'</span><span style="color:#E1E4E8">: </span></span>
+<span class="line"><span style="color:#79B8FF">        command </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">'/usr/bin/apt-get update'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#6A737D">    #create a webadmin user</span></span>
+<span class="line"><span style="color:#F97583">    users::add_user</span><span style="color:#E1E4E8"> {</span><span style="color:#9ECBFF">'webadmin'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        uid </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">500</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#F97583">    include</span><span style="color:#FFAB70"> php-fpm</span></span>
+<span class="line"><span style="color:#F97583">    class</span><span style="color:#E1E4E8"> {</span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        page </span><span style="color:#E1E4E8">=&gt; $page,</span></span>
+<span class="line"><span style="color:#E1E4E8">    }    </span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Let’s explain what’s happening here.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">class</span><span style="color:#B392F0"> production</span><span style="color:#E1E4E8">-init ($page)</span></span></code></pre>
+<p>This is Puppet class definition. I’ve called production-init, so as the name said it’s responsible for whole production initialization. This class get’s one $page parameter which is the page domain name. This is not normally necessary, but I wanted to be able to easily create other pages without making copy&amp;paste of Puppet manifests. Let’s go further:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">exec</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'apt-get update'</span><span style="color:#E1E4E8">: </span></span>
+<span class="line"><span style="color:#79B8FF">    command </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">'/usr/bin/apt-get update'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Exec task just executes command on server (our VM). This will just update repositories before starting any installations. Important thing in exec is that commands have to have <strong>full path to executable</strong>!</p>
+<p>In most of the cases while running webserver on production environment you run it in different user (webadmin), so also let’s create one not to have later some permission problems on a different machine, when on ours it’ll be working ok (for e.g. with cache folder).</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#6A737D">#create a webadmin user</span></span>
+<span class="line"><span style="color:#F97583">users::add_user</span><span style="color:#E1E4E8"> {</span><span style="color:#9ECBFF">'webadmin'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">    uid </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">500</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Here we called <strong>defined resource type</strong>. If you have good eyesight you saw that previously class was used (production-init). Defined types and classes are similar, but they have one difference. Classes are singletons and any call will Puppet to raise an error.</p>
+<p>‘users::add_user’ means: call add_user from users module. This implies that there is an add_user.pp file in a path:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>modules/users/manifests/</span></span></code></pre>
+<p>Last parts are calls to <em>php-fpm</em> and <em>nginx</em> classes. You can see the difference how they’re called. Why like that? It’s because <em>php-fpm</em> is a class without any parameters, so it’s allowed to use shorter <strong>include</strong> version.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">include</span><span style="color:#FFAB70"> php-fpm</span><span style="color:#6A737D"> # === class {'php-fpm': }</span></span></code></pre>
+<p>You have to remember that there is <strong>no possibility</strong> to call a class with a param(s) with include!</p>
+<h2 id="resource-add_user">Resource add_user</h2>
+<p>Definition of <em>add_user</em> looks as follows:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#6A737D">#private/puppet/modules/users/manifests/user_add.pp</span></span>
+<span class="line"><span style="color:#F97583">define</span><span style="color:#B392F0"> users::add_user</span><span style="color:#E1E4E8"> ( $username </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> $title, $uid ) {</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    user</span><span style="color:#E1E4E8"> { $username:</span></span>
+<span class="line"><span style="color:#79B8FF">            comment </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">"Automatically generated by puppet"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">            shell   </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">"/bin/bash"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">            uid     </span><span style="color:#E1E4E8">=&gt; $uid,</span></span>
+<span class="line"><span style="color:#79B8FF">            managehome </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">true</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    group</span><span style="color:#E1E4E8"> { $username:</span></span>
+<span class="line"><span style="color:#79B8FF">            gid     </span><span style="color:#E1E4E8">=&gt; $uid,</span></span>
+<span class="line"><span style="color:#79B8FF">            require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">User</span><span style="color:#E1E4E8">[$username]</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    file</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">"/home/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">username</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">/"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure  </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">directory</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        owner   </span><span style="color:#E1E4E8">=&gt; $username,</span></span>
+<span class="line"><span style="color:#79B8FF">        group   </span><span style="color:#E1E4E8">=&gt; $username,</span></span>
+<span class="line"><span style="color:#79B8FF">        mode    </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">750</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; [ </span><span style="color:#F97583">User</span><span style="color:#E1E4E8">[$username], </span><span style="color:#F97583">Group</span><span style="color:#E1E4E8">[$username] ]</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    file</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">"/home/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">username</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">/.ssh"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">            ensure  </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">directory</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">            owner   </span><span style="color:#E1E4E8">=&gt; $username,</span></span>
+<span class="line"><span style="color:#79B8FF">            group   </span><span style="color:#E1E4E8">=&gt; $username,</span></span>
+<span class="line"><span style="color:#79B8FF">            mode    </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">700</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">            require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">File</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"/home/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">username</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">/"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # now make sure that the ssh key authorized files is around</span></span>
+<span class="line"><span style="color:#F97583">    file</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">"/home/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">username</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">/.ssh/authorized_keys"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">            ensure  </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">present</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">            owner   </span><span style="color:#E1E4E8">=&gt; $username,</span></span>
+<span class="line"><span style="color:#79B8FF">            group   </span><span style="color:#E1E4E8">=&gt; $username,</span></span>
+<span class="line"><span style="color:#79B8FF">            mode    </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">600</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">            require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">File</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"/home/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">username</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">/"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>This code creates an user and a group with the same name. Additionally checks if home this user has home folder, <em>.ssh</em> fodler, and <em>authorized_keys</em> file.</p>
+<p>There are still few things that have to be explained.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">define</span><span style="color:#B392F0"> users::add_user</span><span style="color:#E1E4E8"> ( $username </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> $title, $uid ) {</span></span></code></pre>
+<p>This one defines add_user ‘routine’, which can be invoked many times (for e.g. you don’t want to create two instances of <em>apache</em> so it will be a <em>class</em> not a resource type). This resource has two params</p>
+<ul>
+<li>$username that defaults to $title ($title is a special variable in <em>Puppet</em>, it’s always present and it’s a first ‘param’, for e.g. <em>user { ‘webadmin’: }</em>, here <em>‘webadmin’</em> is a title of resource user).</li>
+<li>$uid which will be created user uid.</li>
+</ul>
+<p>In <em>Puppet</em> there is a possibility to define requirements for each resources. The simplest example will be group creation</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">group</span><span style="color:#E1E4E8"> { $username:</span></span>
+<span class="line"><span style="color:#79B8FF">    gid     </span><span style="color:#E1E4E8">=&gt; $uid,</span></span>
+<span class="line"><span style="color:#79B8FF">    require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">User</span><span style="color:#E1E4E8">[$username]</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Here group with $username name is created. But to create this grup it’s required that previously user with the same name was also created. Thanks to it, if for some reason user was not created, then the creation of group will not be made at all, because of not satisfied dependencies.</p>
+<p>Other important part is that Puppet is able to <strong>evaluate variables in a string</strong>, this is done by putting variable in brackets with dollar sign in front (to be honest it is enough to put $var, but according to Puppet standards brackets should be also there):</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#79B8FF">require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">File</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"/home/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">username</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">/"</span><span style="color:#E1E4E8">]</span></span></code></pre>
+<p>I will skip rest of the code in add_user, it should be self explanatory.</p>
+<h2 id="php-fpm-installation">php-fpm installation</h2>
+<p>Code for <em>php-fpm</em> looks as follows:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">class</span><span style="color:#B392F0"> php</span><span style="color:#E1E4E8">-fpm {</span></span>
+<span class="line"><span style="color:#F97583">    package</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">present</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Exec</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'apt-get update'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    package</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">"php5-mysql"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">present</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">        notify </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Service</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    package</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">"php5-curl"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">present</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">        notify </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Service</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    package</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">"php5-xcache"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">present</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">        notify </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Service</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    service</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">running</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">        notify </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Service</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Let’s say what’s happening here.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">class</span><span style="color:#B392F0"> php</span><span style="color:#E1E4E8">-fpm {</span></span></code></pre>
+<p>This is a <em>php-fpm</em> class definition without any params. This class just install some of the PHP5 packages with <strong>PHP5 FPM</strong> itself.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">package</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">    ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">present</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Exec</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'apt-get update'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>This installs <em>php5-fpm</em>, only interesting part here it’s that we want to ensure that we’re installing the newest possible package in repositories. For that it’s required that command <strong>apt-get update</strong> finished successfully.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">package</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">"php5-xcache"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">    ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">present</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">    notify </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Service</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'php5-fpm'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>I will describe one more package as an example. The code above install <em><em>php5 xcache</em> extension. What’s interesting here it’s the notify part. It tells Puppet that, he has to notify</em> php5 fpm* service that new package was installed and it has to load it (do not mistake it with creating necessary ini files - it doesn’t do that, it only informs that it should make reload/restart). Puppet knows how to notify most common services out of the box (for e.g. if it needs to be restarted or reload will be enough).</p>
+<h2 id="the-last-step---nginx">The last step - Nginx</h2>
+<p>Nginx installation will be defined in three separate files. Let’s start with first one - virtual host definition</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#6A737D">#private/puppet/modules/nginx/manifests/virtual-host.pp</span></span>
+<span class="line"><span style="color:#F97583">class</span><span style="color:#B392F0"> nginx::virtual</span><span style="color:#E1E4E8">-host ($page, $template </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> 'default'</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">    file</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">"/home/virtual/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">page</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">"directory"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        owner  </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">"webadmin"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        group  </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">"webadmin"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        mode   </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">755</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">User</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'webadmin'</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    file</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">"/home/virtual/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">page</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">/public"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure  </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">directory</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        mode    </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">'0755'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        owner   </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">'webadmin'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        group   </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">'webadmin'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">File</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">"/home/virtual/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">page</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    file</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'nginx-site-available'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        path </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">"/etc/nginx/sites-available/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">page</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">file</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">        group </span><span style="color:#E1E4E8">=&gt; root,</span></span>
+<span class="line"><span style="color:#79B8FF">        owner </span><span style="color:#E1E4E8">=&gt; root,</span></span>
+<span class="line"><span style="color:#79B8FF">        content </span><span style="color:#E1E4E8">=&gt; template(</span><span style="color:#9ECBFF">"nginx/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">template</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">),</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    file</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'/etc/nginx/sites-enabled/${page}'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        target </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">"/etc/nginx/sites-available/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">page</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure </span><span style="color:#E1E4E8">=&gt; link,</span></span>
+<span class="line"><span style="color:#79B8FF">        notify </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Service</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; [</span></span>
+<span class="line"><span style="color:#F97583">            File</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'nginx-site-available'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#F97583">            File</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'default-nginx-disable'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#F97583">            Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">        ],</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>As always let’s start from the beginning to say a few words about this code.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">class</span><span style="color:#B392F0"> nginx::virtual</span><span style="color:#E1E4E8">-host ($page, $template </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> 'default'</span><span style="color:#E1E4E8">) {...}</span></span></code></pre>
+<p>This one defines class virtual host. This class has two params where on has a default value. In our case <em>$page</em> param is a domain for which virtual host is created. The <em>$template</em> variable defines which template to use for virtual host definition. How to call this class? It’s done by such a call:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">class</span><span style="color:#E1E4E8"> {</span><span style="color:#9ECBFF">'nginx::virtual-host'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">    page </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">'www.example.com'</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Here I’ve shown how you can call this class with a param with default value, because I omitted the $template param.</p>
+<p>I didn’t say earlier</p>
+<p>You can ask, why this way, why nginx::virtual-host is a class not a defined resource type. This question is good. For you define might be much better. I’ve used here class because during development of a project I use only one VM per domain. If you plan having multiple virtual hosts on one VM, then make it define!</p>
+<h2 id="templates">Templates</h2>
+<p>The only other interesting part in previous definition is part with virtual host file.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">file</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'nginx-site-available'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">    path </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">"/etc/nginx/sites-available/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">page</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">file</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">    group </span><span style="color:#E1E4E8">=&gt; root,</span></span>
+<span class="line"><span style="color:#79B8FF">    owner </span><span style="color:#E1E4E8">=&gt; root,</span></span>
+<span class="line"><span style="color:#79B8FF">    content </span><span style="color:#E1E4E8">=&gt; template(</span><span style="color:#9ECBFF">"nginx/</span><span style="color:#9ECBFF">${</span><span style="color:#E1E4E8">template</span><span style="color:#9ECBFF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">), </span><span style="color:#6A737D"># &lt;- load a template file in a path: nginx/templates/${template}</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>This is the first time I’ve used here a template. Here I’ve put a virtual host definition in such a file and it looks as follows</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="nginx"><code><span class="line"><span style="color:#F97583">server</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    listen </span><span style="color:#79B8FF">80</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">    server_name </span><span style="color:#E1E4E8">&lt;%= @page %&gt;; </span><span style="color:#6A737D"># &lt;- put here value of $page variable</span></span>
+<span class="line"><span style="color:#F97583">    root </span><span style="color:#E1E4E8">/home/virtual/&lt;%= @page %&gt;/public;</span></span>
+<span class="line"><span style="color:#F97583">    index </span><span style="color:#E1E4E8">index.php;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    location</span><span style="color:#B392F0"> / </span><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#F97583">        try_files </span><span style="color:#E1E4E8">$uri $uri/ /index.php?$args;</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    location</span><span style="color:#F97583"> ~</span><span style="color:#DBEDFF"> \.php$ </span><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#F97583">        fastcgi_pass </span><span style="color:#E1E4E8">127.0.0.1:9000;</span></span>
+<span class="line"><span style="color:#F97583">        fastcgi_index </span><span style="color:#E1E4E8">index.php;</span></span>
+<span class="line"><span style="color:#F97583">        include </span><span style="color:#E1E4E8">fastcgi_params;</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>As you can see it’s really simple definition, where <strong>Nginx</strong> will route all the addresses into index.php file. The important part here is that, we declare variables in templates slightly different. You put them between:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="erb"><code><span class="line"><span style="color:#E1E4E8">&lt;%= @variable %&gt;</span></span></code></pre>
+<p>The question that you can ask right now, is how we pass a value to a template? It’s simple. <strong>All the variables in parent scope are available in a template!</strong>. What does it mean in the end? If we have a variable named $variable in a class/define, then this variable has to have exactly the same name. To access this variable you would put in template &lt;%= @variable %&gt;</p>
+<h2 id="nginx-itself-phew-it-was-long">Nginx itself (phew, it was long..)</h2>
+<p>Let’s go to Nginx installation itself. I’ve done it by this Puppet manifest:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#6A737D">#private/puppet/modules/nginx/manifests/init.pp</span></span>
+<span class="line"><span style="color:#F97583">class</span><span style="color:#B392F0"> nginx</span><span style="color:#E1E4E8"> ($page, $template </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> 'default'</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    package</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">: </span></span>
+<span class="line"><span style="color:#79B8FF">        ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">present</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Exec</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'apt-get update'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    service</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">running</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    class</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'nginx::virtual-host'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        page </span><span style="color:#E1E4E8">=&gt; $page,</span></span>
+<span class="line"><span style="color:#79B8FF">        template </span><span style="color:#E1E4E8">=&gt; $template,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    file</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'default-nginx-disable'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">        path </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">"/etc/nginx/sites-enabled/default"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">absent</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">        notify </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Service</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>This code:</p>
+<ul>
+<li>installs <strong>nginx</strong> package</li>
+<li>ensures that nginx is up and running</li>
+<li>adds one virtual host</li>
+<li>at the end it ensures also that there is no default virtual host present</li>
+</ul>
+<h2 id="whats-next">What’s next?</h2>
+<p>Ok, so we defined all necessary manifests and templates, but we need to still define an entry point. At the beginning I’ve defined a <strong>production-init</strong> class. To be honest all the contents of this class can be removed from it and just called one by one. I did it this way, because I have one more file <strong>development.pp</strong> which calls this class. It’s done this way because it allows me to use this manifest on production, but also I can make small alterations to environment for a dev (for example for a dev you might install additionally xdebug, change error_reporting to E_STRICT &amp; E_ALL etc.)</p>
+<p>So <em>development.pp</em> file might be looking like:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#6A737D">#private/puppet/manifests/development.pp</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#FFAB70"> "production-init"</span></span>
+<span class="line"><span style="color:#F97583">class</span><span style="color:#E1E4E8"> {</span><span style="color:#9ECBFF">'production-init'</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">page </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#9ECBFF">'example.com'</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">#install development packages, set additional development settings</span></span>
+<span class="line"><span style="color:#E1E4E8">...</span></span></code></pre>
+<h3 id="setup-vagrantfile">Setup Vagrantfile</h3>
+<p>Now really last thing - we have to show Vagrant where our manifest file is and which one to use. When you’ll open this <em>Vagrantfile</em> in root of your project you should add:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="ruby"><code><span class="line"><span style="color:#E1E4E8">config.</span><span style="color:#B392F0">vm</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">provision</span><span style="color:#79B8FF"> :puppet</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">:module_path</span><span style="color:#E1E4E8"> =&gt; </span><span style="color:#9ECBFF">"private/puppet/modules"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">:options</span><span style="color:#E1E4E8"> =&gt; </span><span style="color:#9ECBFF">"--verbose --debug"</span><span style="color:#F97583"> do</span><span style="color:#E1E4E8"> |puppet|</span></span>
+<span class="line"><span style="color:#E1E4E8">    puppet.</span><span style="color:#B392F0">manifests_path</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "private/puppet/manifests"</span></span>
+<span class="line"><span style="color:#E1E4E8">    puppet.</span><span style="color:#B392F0">manifest_file</span><span style="color:#F97583">  =</span><span style="color:#9ECBFF"> "development.pp"</span></span>
+<span class="line"><span style="color:#F97583">end</span></span>
+<span class="line"><span style="color:#E1E4E8">config.</span><span style="color:#B392F0">vm</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">share_folder</span><span style="color:#9ECBFF"> "app-root"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"/home/virtual/example.com"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"."</span></span></code></pre>
+<p>Now you should be able to run</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">vagrant</span><span style="color:#9ECBFF"> reload</span></span></code></pre>
+<p>This should restart VM and run Puppet on it.</p>
+<h2 id="closing-comments">Closing comments</h2>
+<p>This example shows how to run a <strong>Nginx</strong> server with PHP using minimal configuration. Probably it might be not enough for you. You might need for example a database on VM (which I don’t prefer to have there, I like more to have a real DB server accessible by everybody).</p>
+<p>After all work is done and development environment prepared, it can be easily shared between all devs using for example Git and adding all files.</p>
+<p>There’s one important thing before you’ll start developing on this VM. I <strong>strongly suggest enabling NFS!</strong> Shared folder build in VM is really slow. When I said really slow I meant <strong>it’s hellish slow</strong>.</p>
+<p>To enable NFS firstly install it on host machine by doing</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">vagrant</span><span style="color:#9ECBFF"> ssh</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">sudo</span><span style="color:#9ECBFF"> apt-get</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> nfs-common</span></span></code></pre>
+<p>On local machine it might be also required to install <strong>nfs-server</strong> package. At the end just modify in Vagrantfile definition of shared folder by adding :nfs =&gt; true at the end, so it’ll be looking like</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="ruby"><code><span class="line"><span style="color:#E1E4E8">config.</span><span style="color:#B392F0">vm</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">share_folder</span><span style="color:#9ECBFF"> "app-root"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"/home/virtual/example.com"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"."</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">:nfs</span><span style="color:#E1E4E8"> =&gt; </span><span style="color:#79B8FF">true</span></span></code></pre>
+<p>We did a lot of work, but was it worth? I will say yes. Here are some <strong>pros</strong> using Vagrant:</p>
+<ul>
+<li>Unified development environment which is identical or really close to production environment,</li>
+<li>No more problems with with “For me it works”,</li>
+<li>A documented configuration of environment thanks to Puppet manifests, which allows all to see which libs are necessary to be present on production env,</li>
+<li>No more hacks to have few versions of libs/interpreters etc. (look at <strong>Ruby</strong> programs - every of them require different version of <em>Ruby</em>, some gems and other, so you need to have rbenv installed to manage it).</li>
+</ul>
+<p>Still there is no ideal tool and <strong>Vagrant</strong> is not ideal either. As a <strong>cons</strong> you can count:</p>
+<ul>
+<li>It likes to hang, without any reason. The good part is that it happens only when booting up the VM. Sometimes sadly it requires then to do cleaning up by <em>vagrant destroy</em> and then <em>vagrant up</em>. This thing leads to loss of a lot of time.</li>
+<li>It takes a lot of time to setup environment.</li>
+</ul>
+<p>What’s easier?</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">sudo</span><span style="color:#9ECBFF"> apt-get</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> nginx</span></span></code></pre>
+<p>or</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="puppet"><code><span class="line"><span style="color:#F97583">class</span><span style="color:#B392F0"> nginx</span><span style="color:#E1E4E8"> {</span><span style="color:#79B8FF">ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">present</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Exec</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'apt-get update'</span><span style="color:#E1E4E8">]}</span></span>
+<span class="line"><span style="color:#F97583">service</span><span style="color:#E1E4E8"> { </span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">    ensure </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#79B8FF">running</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    require </span><span style="color:#E1E4E8">=&gt; </span><span style="color:#F97583">Package</span><span style="color:#E1E4E8">[</span><span style="color:#9ECBFF">'nginx'</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>For me the first option.</p>
+<ul>
+<li>Without a NFS the VM is really slow, so don’t try to use it for development.</li>
+</ul>
+<p>Still I think that the Vagrant will stay in my computer as a really useful tool for long time.</p>
+<p>Thanks!</p>
+</div></article></main></body></html>

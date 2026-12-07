@@ -1,0 +1,35 @@
+---
+import "@fontsource-variable/hanken-grotesk";
+import "../styles/global.css";
+import "../styles/blog.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#232b28" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} | Piotr Deszyński</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a class="name" href="/">Piotr Deszyński</a>
+      <nav aria-label="Main">
+        <a href="/blog/">Blog</a>
+        <a href="/#contact">Start a project</a>
+      </nav>
+    </header>
+    <main id="main" class="blog"><slot /></main>
+  </body>
+</html>
