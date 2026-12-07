@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T08:03:12+00:00",
+  "title": "Design System: Piotr Deszyński",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Field Ground",
+        "canonical": "#232b28",
+        "tonalRamp": [
+          "oklch(15% 0.006 167)",
+          "oklch(26% 0.009 167)",
+          "oklch(38% 0.012 167)",
+          "oklch(50% 0.012 167)",
+          "oklch(62% 0.012 167)",
+          "oklch(74% 0.012 167)",
+          "oklch(85% 0.009 167)",
+          "oklch(95% 0.006 167)"
+        ]
+      },
+      "mass": {
+        "role": "neutral",
+        "displayName": "Matte Mass",
+        "canonical": "#080a09",
+        "tonalRamp": [
+          "oklch(15% 0.003 165)",
+          "oklch(26% 0.004 165)",
+          "oklch(38% 0.005 165)",
+          "oklch(50% 0.005 165)",
+          "oklch(62% 0.005 165)",
+          "oklch(74% 0.005 165)",
+          "oklch(85% 0.004 165)",
+          "oklch(95% 0.003 165)"
+        ]
+      },
+      "trail": {
+        "role": "neutral",
+        "displayName": "Pale Trail",
+        "canonical": "#dfe6e1",
+        "tonalRamp": [
+          "oklch(15% 0.005 155)",
+          "oklch(26% 0.007 155)",
+          "oklch(38% 0.01 155)",
+          "oklch(50% 0.01 155)",
+          "oklch(62% 0.01 155)",
+          "oklch(74% 0.01 155)",
+          "oklch(85% 0.007 155)",
+          "oklch(95% 0.005 155)"
+        ]
+      },
+      "blue": {
+        "role": "secondary",
+        "displayName": "Stream Blue",
+        "canonical": "#5b9dff",
+        "tonalRamp": [
+          "oklch(15% 0.08 257)",
+          "oklch(26% 0.12 257)",
+          "oklch(38% 0.16 257)",
+          "oklch(50% 0.16 257)",
+          "oklch(62% 0.16 257)",
+          "oklch(74% 0.16 257)",
+          "oklch(85% 0.12 257)",
+          "oklch(95% 0.08 257)"
+        ]
+      },
+      "red": {
+        "role": "primary",
+        "displayName": "Signal Red",
+        "canonical": "#f0503c",
+        "tonalRamp": [
+          "oklch(15% 0.1 30)",
+          "oklch(26% 0.15 30)",
+          "oklch(38% 0.2 30)",
+          "oklch(50% 0.2 30)",
+          "oklch(62% 0.2 30)",
+          "oklch(74% 0.2 30)",
+          "oklch(85% 0.15 30)",
+          "oklch(95% 0.1 30)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(26% 0.0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(85% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line",
+        "canonical": "#8f9993",
+        "tonalRamp": [
+          "oklch(15% 0.006 160)",
+          "oklch(26% 0.009 160)",
+          "oklch(38% 0.012 160)",
+          "oklch(50% 0.012 160)",
+          "oklch(62% 0.012 160)",
+          "oklch(74% 0.012 160)",
+          "oklch(85% 0.009 160)",
+          "oklch(95% 0.006 160)"
+        ]
+      },
+      "disabled": {
+        "role": "neutral",
+        "displayName": "Disabled",
+        "canonical": "#7d8681",
+        "tonalRamp": [
+          "oklch(15% 0.006 160)",
+          "oklch(26% 0.009 160)",
+          "oklch(38% 0.012 160)",
+          "oklch(50% 0.012 160)",
+          "oklch(62% 0.012 160)",
+          "oklch(74% 0.012 160)",
+          "oklch(85% 0.009 160)",
+          "oklch(95% 0.006 160)"
+        ]
+      },
+      "error-text": {
+        "role": "neutral",
+        "displayName": "Error Text",
+        "canonical": "#ff8a7a",
+        "tonalRamp": [
+          "oklch(15% 0.07 28)",
+          "oklch(26% 0.105 28)",
+          "oklch(38% 0.14 28)",
+          "oklch(50% 0.14 28)",
+          "oklch(62% 0.14 28)",
+          "oklch(74% 0.14 28)",
+          "oklch(85% 0.105 28)",
+          "oklch(95% 0.07 28)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero statement only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Step names."
+      },
+      "title-row": {
+        "displayName": "Title Row",
+        "purpose": "Accordion rows."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "One paragraph after a heading."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Primary buttons."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Header links."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All interface easing, 0.3s to 0.9s."
+      },
+      {
+        "name": "settle",
+        "value": "1.8s var(--out), 18ms per letter",
+        "purpose": "Headings bend in and settle level."
+      },
+      {
+        "name": "launch",
+        "value": "2600ms",
+        "purpose": "Streaks after a sent form."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "max-width: 759px"
+      },
+      {
+        "name": "short",
+        "value": "max-height: 640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The action that leads to contact.",
+      "html": "<button class=\"ds-btn\">Start a project</button>",
+      "css": ".ds-btn{font-family:'Hanken Grotesk Variable',sans-serif;font-size:1.25rem;font-weight:600;line-height:1.6;color:var(--mass);background:var(--red);border:0;border-radius:0;padding:.9rem 1.75rem;cursor:pointer;transition:background .3s var(--out),letter-spacing .6s var(--out)}.ds-btn:hover{background:#fff;letter-spacing:.02em}.ds-btn:active{background:var(--blue)}.ds-btn:disabled{background:#7d8681;cursor:wait}.ds-btn:focus-visible{outline:2px solid var(--blue);outline-offset:4px;}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Quiet control such as Pause motion.",
+      "html": "<button class=\"ds-outline\">Pause motion</button>",
+      "css": ".ds-outline{font-family:'Hanken Grotesk Variable',sans-serif;font-size:1rem;line-height:1.6;color:var(--trail);background:none;border:1px solid currentColor;border-radius:0;padding:.3rem .75rem;cursor:pointer}.ds-outline:hover{background:var(--trail);color:var(--mass)}.ds-outline:focus-visible{outline:2px solid var(--blue);outline-offset:4px;}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Underlined field on black.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-n\">Name</label><input id=\"ds-n\"></div>",
+      "css": ".ds-field{font-family:'Hanken Grotesk Variable',sans-serif;background:var(--mass);padding:1.5rem;display:grid;gap:.4rem;font-size:1.125rem}.ds-field label{color:#fff}.ds-field input{font:inherit;font-size:1.25rem;color:#fff;caret-color:var(--red);background:var(--mass);border:0;border-bottom:1px solid #8f9993;border-radius:0;padding:.6rem 0;transition:border-color .3s}.ds-field input:focus{border-color:var(--blue);outline:2px solid var(--blue);outline-offset:2px}.ds-field input[aria-invalid=true]{border-color:var(--red)}"
+    },
+    {
+      "name": "Header",
+      "kind": "nav",
+      "description": "Name left, plain links right.",
+      "html": "<div class=\"ds-head\"><a href=\"#top\">Piotr Deszyński</a><nav><a href=\"#work\">How I work</a><a href=\"#contact\">Start a project</a></nav></div>",
+      "css": ".ds-head{font-family:'Hanken Grotesk Variable',sans-serif;display:flex;justify-content:space-between;align-items:baseline;gap:1.5rem;padding:1.25rem 2rem 2.5rem;background:linear-gradient(rgb(20 25 23/.95) 30%,transparent),var(--ground);font-size:1.25rem}.ds-head nav{display:flex;gap:1.5rem;font-size:1rem}.ds-head a{color:#fff;text-decoration:none}.ds-head nav a{color:var(--trail)}.ds-head a:hover{color:#fff;text-decoration:underline 2px;text-underline-offset:.25em}.ds-head a:focus-visible{outline:2px solid var(--blue);outline-offset:4px;}"
+    },
+    {
+      "name": "Accordion Row",
+      "kind": "custom",
+      "description": "Hairline row with a drawn plus.",
+      "html": "<details class=\"ds-row\"><summary>Architecture</summary><p>System design for large-scale projects.</p></details>",
+      "css": ".ds-row{font-family:'Hanken Grotesk Variable',sans-serif;color:var(--trail);background:var(--ground);border-block:1px solid rgb(223 230 225/.3);font-size:1.125rem;line-height:1.6}.ds-row summary{display:flex;justify-content:space-between;align-items:center;list-style:none;cursor:pointer;padding:1.1rem 0;font-size:1.75rem;font-weight:300;line-height:1.15;transition:translate .6s var(--out),color .3s}.ds-row summary::after{content:'';width:1.1rem;height:1.1rem;background:linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/2px 100% no-repeat;transition:background-size .5s var(--out)}.ds-row[open] summary::after{background-size:100% 2px,2px 0}.ds-row summary:hover{color:#fff;translate:.75rem 0}.ds-row[open] summary{color:#fff;font-weight:500}.ds-row summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px;}.ds-row p{margin:0;padding-bottom:1.5rem;max-width:36em}@media(prefers-reduced-motion:reduce){.ds-row *,.ds-row summary::after{transition:none}}"
+    },
+    {
+      "name": "Gravity Field",
+      "kind": "custom",
+      "description": "Static miniature of trails bending around the mass.",
+      "html": "<svg class=\"ds-fieldmap\" viewBox=\"0 0 320 180\" role=\"img\" aria-label=\"Trails bending around a black mass\"><g fill=\"none\" stroke=\"#dfe6e1\" stroke-opacity=\".55\" stroke-width=\".8\"><path d=\"M0 30C120 30 200 25 320 70\"/><path d=\"M0 62C120 60 220 20 320 88\"/><path d=\"M0 120C120 120 220 170 320 100\"/><path d=\"M0 155C120 155 220 165 320 125\"/></g><path d=\"M0 48C120 48 210 15 320 80\" fill=\"none\" stroke=\"#5b9dff\" stroke-width=\"1.5\"/><path d=\"M0 138C120 138 220 175 320 112\" fill=\"none\" stroke=\"#f0503c\" stroke-width=\"1.6\"/><circle cx=\"222\" cy=\"90\" r=\"34\" fill=\"#080a09\"/></svg>",
+      "css": ".ds-fieldmap{display:block;width:100%;background:var(--ground)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Gravity Field",
+    "overview": "Many thin trails cross a green-gray space and bend around a matte black mass. The mass is one accountable person; the trails are agents. The field fills the viewport behind everything and changes its physics per section, so motion carries meaning.\n\nOver that movement sits a quiet, adult layer: large light type, square controls, few words. Text is level and still once read. No illustration, mascots, terminal costume or neon glow.",
+    "keyCharacteristics": [
+      "One fixed canvas field, acting out each section",
+      "Flat black circles as the only solid form",
+      "Light Hanken Grotesk at large sizes",
+      "Square controls, no cards, no shadows",
+      "The cursor pulls the field"
+    ],
+    "rules": [
+      {
+        "name": "The One Red Control Rule",
+        "body": "Red fill belongs to the action that leads to contact; every other control is outlined or plain text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Settle Level Rule",
+        "body": "Section headings may arrive bent along a curve, letter by letter (1.8s), but always end perfectly level. The hero statement never moves.",
+        "section": "typography"
+      },
+      {
+        "name": "The Veil Rule",
+        "body": "Long text over dense trails gets a soft ground-colored veil with no visible edge. Never a bordered or filled panel.",
+        "section": "elevation & depth"
+      },
+      {
+        "name": "The Matte Rule",
+        "body": "Masses are flat black discs: no rim, halo, gradient or glow.",
+        "section": "elevation & depth"
+      }
+    ],
+    "dos": [
+      "Do give each new section its own field behavior that says what the section says.",
+      "Do keep the mass and the text on opposite sides.",
+      "Do keep a visible pause control and a drawn still for every scene.",
+      "Do keep most trails pale; blue and red stay the minority."
+    ],
+    "donts": [
+      "Don't use the field as decoration with no link to the content.",
+      "Don't add cards, rounded controls, shadows or glow.",
+      "Don't add illustration, mascots or terminal styling.",
+      "Don't leave text tilted, curved or moving once it has settled."
+    ]
+  }
+}
