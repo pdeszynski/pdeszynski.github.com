@@ -1,16 +1,8 @@
-import node from "@astrojs/node";
-import { defineConfig, envField } from "astro/config";
-
-const secret = () => envField.string({ context: "server", access: "secret", optional: true });
+import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
-  adapter: node({ mode: "standalone" }),
-  env: {
-    schema: {
-      CONTACT_EMAIL: secret(),
-      CONTACT_FROM: secret(),
-      SENDMAIL_PATH: secret(),
-    },
-  },
+  site: "https://pdeszynski.github.io",
+  // GitHub Pages serves this folder from master, so the build is committed.
+  outDir: "./docs",
 });

@@ -1,4 +1,9 @@
-<form id="contact-form" action="/api/contact" method="post">
+---
+// Public form URL. Formspree holds the delivery address.
+const FORM_URL = "https://formspree.io/f/maejyglq";
+---
+
+<form id="contact-form" action={FORM_URL} method="post">
   <label for="name">Name</label>
   <input id="name" name="name" autocomplete="name" maxlength="100" required aria-describedby="name-error" />
   <p class="error" id="name-error"></p>
@@ -12,10 +17,11 @@
   <p class="error" id="message-error"></p>
 
   <div class="trap" aria-hidden="true">
-    <label for="website">Leave this empty</label>
-    <input id="website" name="website" tabindex="-1" autocomplete="off" />
+    <label for="gotcha">Leave this empty</label>
+    <input id="gotcha" name="_gotcha" tabindex="-1" autocomplete="off" />
   </div>
 
+  <input type="hidden" name="_subject" value="New project from the website" />
   <button class="button" type="submit">Send message</button>
   <p id="form-status" role="status"></p>
 </form>

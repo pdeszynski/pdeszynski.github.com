@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { parseContact } from "./contact";
-import { createRateLimiter } from "./rate-limit";
 
 const form = (fields: Record<string, string>) => {
   const data = new FormData();
@@ -35,14 +34,5 @@ describe("parseContact", () => {
 
   it("rejects an overlong message", () => {
     expect(parseContact(form({ ...valid, message: "x".repeat(5001) })).ok).toBe(false);
-  });
-});
-
-describe("createRateLimiter", () => {
-  it("blocks after the limit and recovers after the window", () => {
-    const allow = createRateLimiter(2, 1000);
-    expect([allow("a", 0), allow("a", 1), allow("a", 2), allow("b", 2), allow("a", 1500)]).toEqual([
-      true, true, false, true, true,
-    ]);
   });
 });

@@ -20,13 +20,12 @@ Primarily a software architect and DevOps/SRE who handles large-scale projects, 
 
 ## Capabilities and Constraints
 
-- Currently one page, built with Astro (static page plus one Node endpoint).
+- Currently one page, built as a static Astro site; the committed docs/ build is served by GitHub Pages.
 - Requested: the landing page must be very animated.
-- Contact is a form that emails Piotr through the server's sendmail. The address must not be public.
+- Contact is a Formspree form that emails Piotr. The address must not be public.
 - Confirmed workflow: brief, split, review, ship.
 - Do not mention Red Sky on the page.
 - Must not feel childish.
-- Undecided: deployment target (the form needs a Node server).
 
 ## Evidence on Hand
 
