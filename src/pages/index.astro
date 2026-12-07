@@ -1,0 +1,111 @@
+---
+import "@fontsource-variable/hanken-grotesk";
+import "../styles/global.css";
+import Bend from "../components/Bend.astro";
+import ContactForm from "../components/ContactForm.astro";
+
+const title = "Piotr Deszyński, AI-native architect and SRE";
+const description =
+  "Software architect and SRE for large-scale systems on AWS and Kubernetes, working with AI agents.";
+
+const steps = [
+  { name: "Brief", text: "We agree on the problem, the limits and what must never break." },
+  { name: "Split", text: "I design the system and divide the work among AI agents." },
+  { name: "Review", text: "I check what comes back. Whatever isn't good enough burns out here." },
+  { name: "Ship", text: "The rest goes live as one system, and I look after how it runs." },
+];
+
+const services = [
+  { name: "Architecture", text: "System design for large-scale projects: where the boundaries go, what can fail, and how it grows without a rewrite." },
+  { name: "AWS and Kubernetes", text: "The cloud platform underneath your product: clusters, infrastructure and a safe path from commit to production." },
+  { name: "Reliability", text: "SRE for systems people depend on: knowing when something is wrong, fixing it, and making sure it stays fixed." },
+  { name: "AI-native delivery", text: "Software built with coding agents, AI features in your product, agent tooling, and help for teams adopting the same way of working." },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#232b28" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <noscript><div class="still"></div></noscript>
+    <canvas class="field" id="trails" aria-hidden="true"></canvas>
+    <canvas class="field" id="masses" aria-hidden="true"></canvas>
+
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a class="name" href="#top">Piotr Deszyński</a>
+      <nav aria-label="Main">
+        <a class="wide" href="#work">How I work</a>
+        <a class="wide" href="#services">What I do</a>
+        <a class="wide" href="#about">About</a>
+        <a href="#contact">Start a project</a>
+        <button id="motion" type="button" hidden><span id="motion-verb">Pause</span><span class="wide"> motion</span></button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" data-scene>
+        <div class="veil">
+          <h1>Many agents.<br />One direction.</h1>
+          <p class="lead">
+            I'm Piotr, an AI-native architect and SRE. I design and run large-scale systems on AWS
+            and Kubernetes, with AI agents working under my direction.
+          </p>
+          <a class="button" href="#contact">Start a project</a>
+        </div>
+      </section>
+
+      <section class="work" id="work" data-scene>
+        <div class="pin">
+          <h2><Bend lines={["How I work"]} /></h2>
+          <ol>
+            {steps.map(({ name, text }) => <li><h3>{name}</h3><p>{text}</p></li>)}
+          </ol>
+        </div>
+      </section>
+
+      <section class="services" id="services" data-scene>
+        <div class="veil">
+          <h2><Bend lines={["What I do"]} /></h2>
+          {services.map(({ name, text }, i) => (
+            <details name="service" open={i === 0}>
+              <summary>{name}</summary>
+              <p>{text}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="about" id="about" data-scene>
+        <div class="veil">
+          <h2><Bend lines={["Big systems,", "kept steady."]} /></h2>
+          <p class="lead">
+            Agents make it faster to build software. They don't decide what should exist, or answer
+            for it when it breaks. I do.
+          </p>
+          <p>
+            I'm based in Szczecin, Poland, and have been on{" "}<a href="https://github.com/pdeszynski">GitHub</a> since 2012.
+          </p>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" data-scene>
+        <div>
+          <h2><Bend lines={["Start a project"]} /></h2>
+          <p class="lead">Tell me what you're building, or what keeps breaking.</p>
+        </div>
+        <ContactForm />
+      </section>
+    </main>
+    <script>
+      import "../scripts/page";
+    </script>
+  </body>
+</html>

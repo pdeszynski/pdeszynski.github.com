@@ -1,0 +1,24 @@
+---
+interface Props {
+  lines: readonly string[];
+}
+const { lines } = Astro.props;
+let index = 0;
+---
+
+<span class="sr">{lines.join(" ")}</span>
+<span class="bend" aria-hidden="true"
+  >{
+    lines.map((line) => (
+      <span class="line">
+        {line.split(" ").map((word) => (
+          <Fragment>
+            <span class="word">
+              {[...word].map((char) => <span class="ch" style={`--i:${index++}`}>{char}</span>)}
+            </span>{" "}
+          </Fragment>
+        ))}
+      </span>
+    ))
+  }</span
+>
