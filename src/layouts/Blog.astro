@@ -22,14 +22,19 @@ const { title, description } = Astro.props;
     <title>{title} | Piotr Deszyński</title>
   </head>
   <body>
+    <canvas class="field" id="margins" aria-hidden="true"></canvas>
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <a class="name" href="/">Piotr Deszyński</a>
       <nav aria-label="Main">
         <a href="/blog/">Blog</a>
         <a href="/#contact">Start a project</a>
+        <button id="motion" type="button" hidden><span id="motion-verb">Pause</span><span class="wide"> motion</span></button>
       </nav>
     </header>
     <main id="main" class="blog"><slot /></main>
+    <script>
+      import "../scripts/blog";
+    </script>
   </body>
 </html>

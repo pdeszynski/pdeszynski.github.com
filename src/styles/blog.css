@@ -1,4 +1,7 @@
-.blog { max-width: 52rem; min-height: 100svh; padding: 8rem var(--edge) 6rem; }
+/* Text keeps a reading measure. Code starts on the same edge and may run wider. */
+.blog { --measure: 42rem; --code: 76rem; max-width: calc(var(--code) + 2 * var(--edge)); min-height: 100svh; margin-inline: auto; padding: 8rem var(--edge) 6rem; }
+body:has(> .blog) header { background: linear-gradient(rgb(20 25 23) 62%, transparent); } /* code scrolls underneath */
+.blog h1, .posts, .prose > :not(pre) { max-width: var(--measure); }
 .blog h1 { font-size: clamp(2.25rem, 5vw, 4rem); line-height: 1.05; overflow-wrap: break-word; }
 .blog :is(h2, h3, h4) { font-weight: 300; line-height: 1.15; letter-spacing: -0.02em; color: #fff; }
 .blog time, .meta { font-size: 1rem; }
@@ -16,10 +19,20 @@
 .prose h2 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
 .prose h3 { font-size: 1.5rem; }
 .prose h4 { font-size: 1.25rem; font-weight: 500; }
-.prose :is(p, li) { max-width: 40em; }
 .prose :is(ul, ol) { padding-left: 1.5rem; margin-bottom: 0; }
 .prose strong { color: #fff; font-weight: 600; }
 .prose img { display: block; max-width: 100%; height: auto; background: #fff; }
 .prose code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.875em; }
-.prose pre { margin-bottom: 0; padding: 1.25rem; overflow-x: auto; font-size: 1rem; line-height: 1.5; background-color: var(--mass) !important; }
+.prose pre { width: fit-content; min-width: min(100%, var(--measure)); max-width: 100%; margin-block: 1.75rem; padding: 1.25rem 1.5rem; font-size: 0.9375rem; line-height: 1.55; tab-size: 4; background-color: var(--mass) !important; scrollbar-color: #8f9993 var(--mass); }
+.prose pre code { font-size: 1em; }
 .prose pre .line { display: inline; } /* global.css makes .line a block for the bent headings */
+.prose pre [style*="#6A737D"] { color: #8f9993 !important; } /* comments need more contrast on the black */
+
+/* Wide enough for nearly every line, so the rare longer one wraps instead of being cut. */
+@media (min-width: 760px) {
+  .prose pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+/* Too narrow to wrap code well: use the full screen, and fade the side that has more. */
+@media (max-width: 759px) {
+  .prose > pre { width: auto; min-width: 0; max-width: none; margin-inline: calc(var(--edge) * -1); padding: 1.1rem var(--edge); font-size: 0.875rem; background: linear-gradient(90deg, var(--mass) 40%, transparent) left / 3rem 100% no-repeat local, linear-gradient(270deg, var(--mass) 40%, transparent) right / 3rem 100% no-repeat local, linear-gradient(90deg, rgb(223 230 225 / 0.22), transparent) left / 1.5rem 100% no-repeat scroll, linear-gradient(270deg, rgb(223 230 225 / 0.22), transparent) right / 1.5rem 100% no-repeat scroll; }
+}
