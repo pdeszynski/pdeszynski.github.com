@@ -10,19 +10,15 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "start": "node --env-file=.env dist/server/entry.mjs",
     "check": "astro check",
     "test": "vitest run"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.15",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
-    "astro": "^7.4.14",
-    "nodemailer": "^10.6.4"
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/nodemailer": "^8.0.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
