@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T08:03:12+00:00",
+  "generatedAt": "2026-12-07T09:41:14+00:00",
   "title": "Design System: Piotr Deszyński",
   "extensions": {
     "colorMeta": {
@@ -138,6 +138,21 @@
           "oklch(85% 0.105 28)",
           "oklch(95% 0.07 28)"
         ]
+      },
+      "header-shade": {
+        "role": "neutral",
+        "displayName": "Header Shade",
+        "canonical": "#141917",
+        "tonalRamp": [
+          "oklch(15% 0.006 167)",
+          "oklch(26% 0.009 167)",
+          "oklch(38% 0.012 167)",
+          "oklch(50% 0.012 167)",
+          "oklch(62% 0.012 167)",
+          "oklch(74% 0.012 167)",
+          "oklch(85% 0.009 167)",
+          "oklch(95% 0.006 167)"
+        ]
       }
     },
     "typographyMeta": {
@@ -172,6 +187,22 @@
       "nav": {
         "displayName": "Nav",
         "purpose": "Header links."
+      },
+      "article-title": {
+        "displayName": "Article Title",
+        "purpose": "The heading of a blog page."
+      },
+      "article-subhead": {
+        "displayName": "Article Subhead",
+        "purpose": "Third-level headings in posts."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code only."
+      },
+      "code-narrow": {
+        "displayName": "Code Narrow",
+        "purpose": "Code below 760px."
       }
     },
     "shadows": [],
@@ -224,9 +255,9 @@
       "name": "Text Field",
       "kind": "input",
       "refersTo": "input",
-      "description": "Underlined field on black.",
+      "description": "Underlined, unfilled field over the contact black.",
       "html": "<div class=\"ds-field\"><label for=\"ds-n\">Name</label><input id=\"ds-n\"></div>",
-      "css": ".ds-field{font-family:'Hanken Grotesk Variable',sans-serif;background:var(--mass);padding:1.5rem;display:grid;gap:.4rem;font-size:1.125rem}.ds-field label{color:#fff}.ds-field input{font:inherit;font-size:1.25rem;color:#fff;caret-color:var(--red);background:var(--mass);border:0;border-bottom:1px solid #8f9993;border-radius:0;padding:.6rem 0;transition:border-color .3s}.ds-field input:focus{border-color:var(--blue);outline:2px solid var(--blue);outline-offset:2px}.ds-field input[aria-invalid=true]{border-color:var(--red)}"
+      "css": ".ds-field{font-family:'Hanken Grotesk Variable',sans-serif;background:var(--mass);padding:1.5rem;display:grid;gap:.4rem;font-size:1.125rem}.ds-field label{color:#fff}.ds-field input{font:inherit;font-size:1.25rem;color:#fff;caret-color:var(--red);background:transparent;border:0;border-bottom:1px solid #8f9993;border-radius:0;padding:.6rem 0;transition:border-color .3s}.ds-field input:focus{border-color:var(--blue);outline:2px solid var(--blue);outline-offset:2px}.ds-field input[aria-invalid=true]{border-color:var(--red)}"
     },
     {
       "name": "Header",
@@ -245,16 +276,38 @@
     {
       "name": "Gravity Field",
       "kind": "custom",
-      "description": "Static miniature of trails bending around the mass.",
+      "description": "Static miniature of the landing page field.",
       "html": "<svg class=\"ds-fieldmap\" viewBox=\"0 0 320 180\" role=\"img\" aria-label=\"Trails bending around a black mass\"><g fill=\"none\" stroke=\"#dfe6e1\" stroke-opacity=\".55\" stroke-width=\".8\"><path d=\"M0 30C120 30 200 25 320 70\"/><path d=\"M0 62C120 60 220 20 320 88\"/><path d=\"M0 120C120 120 220 170 320 100\"/><path d=\"M0 155C120 155 220 165 320 125\"/></g><path d=\"M0 48C120 48 210 15 320 80\" fill=\"none\" stroke=\"#5b9dff\" stroke-width=\"1.5\"/><path d=\"M0 138C120 138 220 175 320 112\" fill=\"none\" stroke=\"#f0503c\" stroke-width=\"1.6\"/><circle cx=\"222\" cy=\"90\" r=\"34\" fill=\"#080a09\"/></svg>",
       "css": ".ds-fieldmap{display:block;width:100%;background:var(--ground)}"
+    },
+    {
+      "name": "Post Row",
+      "kind": "custom",
+      "description": "One post in the blog list.",
+      "html": "<div class=\"ds-post\"><h2><a href=\"#\">Object oriented metrics</a></h2><time>10 November 2012</time><p>Measuring code quality.</p></div>",
+      "css": ".ds-post{font-family:'Hanken Grotesk Variable',sans-serif;color:var(--trail);background:var(--ground);border-block:1px solid rgb(223 230 225/.3);padding:1.5rem 0;font-size:1.125rem;line-height:1.6}.ds-post h2{margin:0 0 .5rem;font-size:1.75rem;font-weight:300;line-height:1.15;letter-spacing:-.02em}.ds-post a{color:#fff;text-decoration:none}.ds-post a:hover{text-decoration:underline 2px;text-underline-offset:.25em}.ds-post a:focus-visible{outline:2px solid var(--blue);outline-offset:4px}.ds-post time{font-size:1rem}.ds-post p{margin:0}"
+    },
+    {
+      "name": "Code Block",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "Flat black code that grows to fit its longest line.",
+      "html": "<pre class=\"ds-code\" tabindex=\"0\"><code><span class=\"ds-code-note\">/* public/css/style.css */</span>\n.border-bottom { margin-bottom: 5px; }</code></pre>",
+      "css": ".ds-code{margin:0;width:fit-content;min-width:min(100%,42rem);max-width:100%;box-sizing:border-box;padding:1.25rem 1.5rem;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 .9375rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--trail);background:var(--mass)}.ds-code code{font:inherit}.ds-code-note{color:#8f9993}.ds-code:focus-visible{outline:2px solid var(--blue);outline-offset:4px}"
+    },
+    {
+      "name": "Margin Field",
+      "kind": "custom",
+      "description": "Static miniature of the blog's margin trails beside text.",
+      "html": "<svg class=\"ds-margin\" viewBox=\"0 0 320 180\" role=\"img\" aria-label=\"Thin trails in the margin beside a column of text\"><g fill=\"#dfe6e1\"><rect x=\"24\" y=\"34\" width=\"150\" height=\"3\"/><rect x=\"24\" y=\"50\" width=\"162\" height=\"3\"/><rect x=\"24\" y=\"66\" width=\"140\" height=\"3\"/><rect x=\"24\" y=\"82\" width=\"156\" height=\"3\"/></g><g fill=\"none\" stroke=\"#dfe6e1\" stroke-opacity=\".34\" stroke-width=\".8\"><path d=\"M232 10C236 40 228 60 216 84\"/><path d=\"M262 50C264 80 252 104 240 126\"/><path d=\"M286 80C280 110 290 140 298 165\"/></g><path d=\"M250 8C254 30 246 48 238 66\" fill=\"none\" stroke=\"#5b9dff\" stroke-opacity=\".7\" stroke-width=\"1.2\"/><circle cx=\"294\" cy=\"52\" r=\"5\" fill=\"#080a09\"/></svg>",
+      "css": ".ds-margin{display:block;width:100%;background:var(--ground)}"
     }
   ],
   "narrative": {
     "northStar": "Gravity Field",
-    "overview": "Many thin trails cross a green-gray space and bend around a matte black mass. The mass is one accountable person; the trails are agents. The field fills the viewport behind everything and changes its physics per section, so motion carries meaning.\n\nOver that movement sits a quiet, adult layer: large light type, square controls, few words. Text is level and still once read. No illustration, mascots, terminal costume or neon glow.",
+    "overview": "Many thin trails cross a green-gray space and bend around a matte black mass. The mass is one accountable person; the trails are agents. On the landing page the field fills the viewport behind everything and changes its physics per section, so motion carries meaning. On the blog it shrinks to a few trails in the margins, because there the writing leads.\n\nOver that movement sits a quiet, adult layer: large light type, square controls, few words. Text is level and still once read. No illustration, mascots, terminal costume or neon glow.",
     "keyCharacteristics": [
-      "One fixed canvas field, acting out each section",
+      "One fixed canvas field: full size on the landing page, margins only on the blog",
       "Flat black circles as the only solid form",
       "Light Hanken Grotesk at large sizes",
       "Square controls, no cards, no shadows",
@@ -273,18 +326,24 @@
       },
       {
         "name": "The Veil Rule",
-        "body": "Long text over dense trails gets a soft ground-colored veil with no visible edge. Never a bordered or filled panel.",
+        "body": "Long text over dense trails gets a soft ground-colored veil with no visible edge. Never a bordered or filled panel. Code is the one exception: it sits on flat black.",
         "section": "elevation & depth"
       },
       {
         "name": "The Matte Rule",
         "body": "Masses are flat black discs: no rim, halo, gradient or glow.",
         "section": "elevation & depth"
+      },
+      {
+        "name": "The Clear Column Rule",
+        "body": "No trail is ever drawn in a post's text column. Trails keep 48px away, and a margin narrower than 72px gets none.",
+        "section": "elevation & depth"
       }
     ],
     "dos": [
       "Do give each new section its own field behavior that says what the section says.",
       "Do keep the mass and the text on opposite sides.",
+      "Do let the writing lead on the blog; its field stays small and in the margins.",
       "Do keep a visible pause control and a drawn still for every scene.",
       "Do keep most trails pale; blue and red stay the minority."
     ],
